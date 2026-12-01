@@ -4,7 +4,10 @@ const {
   recordCreate,
   genreCreate,
   idParam,
+  credentials,
+  userUpdate,
 } = require('../src/validation/schemas');
+const { ROLES } = require('../src/domain/roles');
 
 /** Возвращает сообщение об ошибке для указанного поля. */
 const messageFor = (schema, data, field) => {
@@ -46,6 +49,26 @@ describe('Числовые строки принимаются', () => {
       record_id: 3,
       quantity: 2,
     });
+  });
+});
+
+describe('Сообщения валидации логина, пароля и роли', () => {
+  it('пропущенный логин отмечается как обязательный', () => {
+    expect(messageFor(credentials, { password: 'valid-password' }, 'login')).toBe(
+      'Поле «login» обязательно',
+    );
+  });
+
+  it('пароль неверного типа сообщает, что ожидается строка', () => {
+    expect(messageFor(credentials, { login: 'viewer', password: 123 }, 'password')).toBe(
+      'Поле «password» должно быть строкой',
+    );
+  });
+
+  it('неизвестная роль перечисляет допустимые значения', () => {
+    expect(messageFor(userUpdate, { role: 'unknown' }, 'role')).toBe(
+      `Роль должна быть одной из: ${ROLES.join(', ')}`,
+    );
   });
 });
 
